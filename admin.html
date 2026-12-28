@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1117">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Админка — Голосования DEX</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="app-header">
+    Админка <span class="logo-mark">DEX</span>
+  </header>
+
+  <main class="container">
+
+    <!-- Загрузка -->
+    <div id="loading" class="card state-card">
+      <div class="state-icon info">
+        <i class="fa-solid fa-spinner fa-spin"></i>
+      </div>
+      <p class="state-text">Проверяем сессию…</p>
+    </div>
+
+    <!-- Вход -->
+    <div id="login-screen" class="card hidden">
+      <h2 class="state-title" style="margin-bottom: 20px;">Вход для администратора</h2>
+
+      <label class="field-label" for="login-email">Email</label>
+      <input id="login-email" class="text-input mb-16" type="email"
+             autocomplete="username" placeholder="admin@example.com">
+
+      <label class="field-label" for="login-password">Пароль</label>
+      <input id="login-password" class="text-input" type="password"
+             autocomplete="current-password" placeholder="••••••••">
+
+      <button id="login-btn" class="btn mt-16">
+        <i class="fa-solid fa-right-to-bracket"></i> Войти
+      </button>
+      <p class="state-text mt-16" style="font-size: 13px;">
+        Аккаунт администратора создаётся в консоли Firebase → Authentication.
+      </p>
+    </div>
+
+    <!-- Панель -->
+    <div id="panel" class="hidden">
+
+      <section class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+          <div>
+            <div class="card-title" style="margin-bottom: 2px;">Вы вошли как</div>
+            <div id="admin-email" style="font-size: 15px; font-weight: 600;"></div>
+          </div>
+          <button id="logout-btn" class="btn btn-secondary btn-small" style="width: auto;">
+            <i class="fa-solid fa-right-from-bracket"></i> Выйти
+          </button>
+        </div>
+        <div class="topic-meta" style="margin-top: 10px;">
+          Ваш UID: <code id="admin-uid" style="word-break: break-all;"></code>
+        </div>
+      </section>
+
+      <!-- Новая тема -->
+      <section class="card">
+        <div class="card-title">Новая тема голосования</div>
+
+        <label class="field-label" for="new-question">Вопрос</label>
+        <input id="new-question" class="text-input mb-16" type="text"
+               maxlength="140" placeholder="О чём голосуем?">
+
+        <label class="field-label">Описание голосования <span class="optional">необязательно</span></label>
+        <div class="editor">
+          <div class="editor-toolbar" role="toolbar" aria-label="Форматирование описания">
+            <button type="button" class="editor-btn" data-cmd="bold" title="Жирный">
+              <i class="fa-solid fa-bold"></i>
+            </button>
+            <button type="button" class="editor-btn" data-cmd="italic" title="Курсив">
+              <i class="fa-solid fa-italic"></i>
+            </button>
+            <button type="button" class="editor-btn" data-cmd="underline" title="Подчёркнутый">
+              <i class="fa-solid fa-underline"></i>
+            </button>
+            <button type="button" class="editor-btn" data-cmd="insertUnorderedList" title="Список">
+              <i class="fa-solid fa-list-ul"></i>
+            </button>
+            <button type="button" class="editor-btn" data-cmd="insertOrderedList" title="Нумерованный список">
+              <i class="fa-solid fa-list-ol"></i>
+            </button>
+            <button type="button" class="editor-btn" data-cmd="createLink" title="Ссылка">
+              <i class="fa-solid fa-link"></i>
+            </button>
+            <button type="button" class="editor-btn" data-cmd="removeFormat" title="Очистить форматирование">
+              <i class="fa-solid fa-eraser"></i>
+            </button>
+          </div>
+          <div id="new-description" class="editor-content text-input"
+               contenteditable="true" role="textbox" aria-multiline="true"
+               data-placeholder="Подробности, правила, контекст…"></div>
+        </div>
+        <div class="mb-16"></div>
+
+        <label class="field-label">Варианты ответа</label>
+        <div id="new-options"></div>
+
+        <button id="add-option-btn" class="btn btn-secondary btn-small mt-16" style="margin-bottom: 20px;">
+          <i class="fa-solid fa-plus"></i> Добавить вариант
+        </button>
+
+        <label class="switch-row">
+          <input type="checkbox" id="new-anonymous" class="switch-input">
+          <span class="switch"></span>
+          <span class="switch-text">
+            <span class="switch-title">Анонимное голосование</span>
+            <span class="switch-hint">Никто не увидит, кто за какой вариант проголосовал — в результатах будет только список ников проголосовавших</span>
+          </span>
+        </label>
+
+        <label class="field-label">Срок голосования</label>
+        <div class="segmented" id="duration-mode">
+          <button type="button" class="active" data-mode="hours">На часы</button>
+          <button type="button" data-mode="datetime">До даты</button>
+          <button type="button" data-mode="forever">Бессрочно</button>
+        </div>
+
+        <div id="duration-hours-wrap" class="mt-16">
+          <label class="field-label" for="new-duration-hours">На сколько часов запустить</label>
+          <input id="new-duration-hours" class="text-input" type="number"
+                 min="1" max="8760" value="24" inputmode="numeric">
+          <div class="quick-row">
+            <button type="button" class="chip" data-hours="1">1 ч</button>
+            <button type="button" class="chip" data-hours="6">6 ч</button>
+            <button type="button" class="chip active" data-hours="24">24 ч</button>
+            <button type="button" class="chip" data-hours="72">3 дня</button>
+            <button type="button" class="chip" data-hours="168">7 дней</button>
+          </div>
+        </div>
+
+        <div id="duration-datetime-wrap" class="mt-16 hidden">
+          <label class="field-label" for="new-datetime">Голосование активно до</label>
+          <input id="new-datetime" class="text-input" type="datetime-local">
+        </div>
+
+        <p id="duration-hint" class="topic-meta" style="margin-top: 10px;"></p>
+
+        <button id="create-topic-btn" class="btn mt-16">
+          <i class="fa-solid fa-rocket"></i> Создать и запустить
+        </button>
+      </section>
+
+      <!-- Темы -->
+      <section class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <div class="card-title" style="margin-bottom: 0;">Темы</div>
+          <button id="refresh-btn" class="btn btn-secondary btn-small" style="width: auto;">
+            <i class="fa-solid fa-rotate-right"></i> Обновить
+          </button>
+        </div>
+        <div id="topics-list"></div>
+        <p id="topics-empty" class="state-text hidden" style="padding: 16px 0;">Тем пока нет — создайте первую.</p>
+      </section>
+
+      <!-- Результаты выбранной темы -->
+      <section id="results-card" class="card hidden">
+        <div class="card-title">Результаты</div>
+        <div id="results-question" class="topic-question" style="font-size: 17px; margin-bottom: 4px;"></div>
+        <div id="results-description" class="topic-description hidden"></div>
+        <div id="results-total" class="topic-meta" style="margin-bottom: 6px;"></div>
+        <div id="results-deadline" class="topic-meta" style="margin-bottom: 18px;"></div>
+        <div id="results-bars"></div>
+
+        <details style="margin-top: 18px;">
+          <summary style="cursor: pointer; font-size: 14px; font-weight: 600; color: var(--text-dim);">
+            <i class="fa-solid fa-inbox"></i> <span id="votes-summary-title">Ящик с голосами (ники и обоснования)</span>
+          </summary>
+          <div id="votes-list" style="margin-top: 12px;"></div>
+        </details>
+      </section>
+
+    </div>
+
+  </main>
+
+  <!-- Модалка продления -->
+  <div id="extend-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="extend-title">
+    <div class="modal-card">
+      <h3 id="extend-title" class="state-title" style="font-size: 18px; margin-bottom: 6px;">Продлить голосование</h3>
+      <p id="extend-question" class="topic-question" style="font-size: 15px; margin-bottom: 6px;"></p>
+      <p id="extend-current" class="topic-meta" style="margin-bottom: 18px;"></p>
+
+      <label class="field-label">Добавить к текущему сроку</label>
+      <div class="quick-row">
+        <button type="button" class="chip" data-extend-hours="1">+1 ч</button>
+        <button type="button" class="chip" data-extend-hours="6">+6 ч</button>
+        <button type="button" class="chip active" data-extend-hours="24">+24 ч</button>
+        <button type="button" class="chip" data-extend-hours="72">+3 дня</button>
+        <button type="button" class="chip" data-extend-hours="168">+7 дней</button>
+      </div>
+
+      <label class="field-label mt-16" for="extend-datetime">Или задать дату окончания</label>
+      <input id="extend-datetime" class="text-input" type="datetime-local">
+
+      <button id="extend-confirm" class="btn mt-16">
+        <i class="fa-solid fa-clock-rotate-left"></i> Продлить
+      </button>
+      <button id="extend-cancel" class="btn btn-secondary mt-16">Отмена</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>

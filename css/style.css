@@ -1,0 +1,1100 @@
+/* ============================================================
+   DEX Анонимные голосования — общие стили
+   Mobile-first, адаптировано под iOS (safe-area, нативный feel)
+   и Android (ripple-эффект нажатий, Material-подобные тени)
+   ============================================================ */
+
+:root {
+  --bg: #0f1117;
+  --bg-card: #1a1d27;
+  --bg-card-hover: #222634;
+  --accent: #6c5ce7;
+  --accent-light: #8b7cf0;
+  --accent-glow: rgba(108, 92, 231, 0.35);
+  --text: #eef0f6;
+  --text-dim: #9aa0b4;
+  --success: #2ecc71;
+  --danger: #e74c3c;
+  --radius: 18px;
+  --radius-sm: 12px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --tap-highlight: rgba(108, 92, 231, 0.18);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: var(--tap-highlight);
+}
+
+html {
+  height: 100%;
+}
+
+body {
+  min-height: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg);
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(108, 92, 231, 0.18), transparent),
+    radial-gradient(ellipse 60% 40% at 90% 110%, rgba(46, 204, 113, 0.07), transparent);
+  background-attachment: fixed;
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none; /* нет "резинового" скролла за краями */
+  touch-action: manipulation;  /* убрано двойное-тап-увеличение */
+}
+
+/* ---------- Шапка ---------- */
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  padding: calc(12px + var(--safe-top)) 20px 12px;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  background: rgba(15, 17, 23, 0.82);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.app-header .logo-mark {
+  color: var(--accent-light);
+}
+
+/* ---------- Контейнер ---------- */
+
+.container {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 20px 16px calc(32px + var(--safe-bottom));
+}
+
+/* ---------- Карточки ---------- */
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: var(--radius);
+  padding: 22px 18px;
+  margin-bottom: 16px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+  animation: card-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.card:nth-child(2) { animation-delay: 0.07s; }
+.card:nth-child(3) { animation-delay: 0.14s; }
+
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(18px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.card-title {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--text-dim);
+  margin-bottom: 12px;
+}
+
+.topic-question {
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.topic-meta {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+/* ---------- Варианты ответа ---------- */
+
+.options {
+  display: flex;
+  flex-direction: column;
+}
+
+.options-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  color: var(--text);
+  min-height: 56px; /* комфортная зона нажатия */
+  padding: 14px 16px;
+  background: var(--bg-card);
+  border: 1.5px solid rgba(255, 255, 255, 0.09);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: border-color 0.2s ease, background 0.2s ease,
+    transform 0.12s ease, box-shadow 0.2s ease;
+  overflow: hidden;
+}
+
+.option:active {
+  transform: scale(0.98); /* тактильный отклик нажатия */
+}
+
+.option.selected {
+  border-color: var(--accent);
+  background: rgba(108, 92, 231, 0.12);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.option .checkbox {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  transition: all 0.2s ease;
+}
+
+.option.selected .checkbox {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.option .checkbox i {
+  font-size: 13px;
+  color: #fff;
+  opacity: 0;
+  transform: scale(0.4);
+  transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.option.selected .checkbox i {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.option .option-label {
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+/* Ripple-эффект (Android-подобный) */
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--tap-highlight);
+  transform: scale(0);
+  animation: ripple 0.5s ease-out;
+  pointer-events: none;
+}
+
+@keyframes ripple {
+  to { transform: scale(3.2); opacity: 0; }
+}
+
+/* ---------- Поле подписи ---------- */
+
+.field-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-dim);
+  margin-bottom: 8px;
+}
+
+.text-input {
+  width: 100%;
+  padding: 14px 16px;
+  font-size: 16px; /* >16px — iOS не зумит фокус */
+  font-family: inherit;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1.5px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-sm);
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.text-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.text-input::placeholder {
+  color: rgba(154, 160, 180, 0.6);
+}
+
+.char-counter {
+  margin-top: 6px;
+  text-align: right;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+/* ---------- Кнопки ---------- */
+
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 54px;
+  padding: 14px 20px;
+  font-size: 17px;
+  font-weight: 700;
+  font-family: inherit;
+  color: #fff;
+  background: linear-gradient(135deg, var(--accent), var(--accent-light));
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 6px 20px var(--accent-glow);
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: none;
+  border: 1.5px solid rgba(255, 255, 255, 0.12);
+}
+
+.btn-danger {
+  background: linear-gradient(135deg, #c0392b, var(--danger));
+  box-shadow: 0 6px 20px rgba(231, 76, 60, 0.3);
+}
+
+.btn-small {
+  min-height: 42px;
+  font-size: 14px;
+  padding: 10px 14px;
+}
+
+/* ---------- Иконки FontAwesome ---------- */
+
+.fa-solid,
+.fa-regular {
+  line-height: 1;
+}
+
+.state-icon i {
+  font-size: 38px;
+}
+
+/* ---------- Спиннер загрузки ---------- */
+
+.spinner {
+  width: 20px;
+  height: 20px;
+  border: 2.5px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- Состояния: успех / пусто / уже голосовал ---------- */
+
+.state-card {
+  text-align: center;
+  padding: 40px 24px;
+}
+
+.state-icon {
+  width: 84px;
+  height: 84px;
+  margin: 0 auto 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+
+.state-icon.success {
+  background: rgba(46, 204, 113, 0.15);
+  animation: pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.state-icon.info {
+  background: rgba(108, 92, 231, 0.15);
+  animation: pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes pop {
+  from { transform: scale(0); }
+  to   { transform: scale(1); }
+}
+
+.state-icon svg {
+  width: 42px;
+  height: 42px;
+  stroke-width: 2.5;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.state-icon.success svg { stroke: var(--success); }
+.state-icon.info svg { stroke: var(--accent-light); }
+
+.state-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.state-text {
+  font-size: 15px;
+  color: var(--text-dim);
+  line-height: 1.5;
+}
+
+/* ---------- Результаты (админка) ---------- */
+
+.result-row {
+  margin-bottom: 14px;
+}
+
+.result-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+
+.result-count {
+  flex: none;
+  font-weight: 700;
+  color: var(--accent-light);
+}
+
+.result-bar {
+  height: 10px;
+  background: rgba(255, 255, 255, 0.07);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.result-bar-fill {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--accent), var(--accent-light));
+  border-radius: 6px;
+  transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- Список тем (админка) ---------- */
+
+.topic-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  padding: 14px 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.topic-item:last-child {
+  border-bottom: none;
+}
+
+.topic-item .info {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+.topic-item .name {
+  font-size: 15px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.badge {
+  flex: none;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+
+.badge.active {
+  background: rgba(46, 204, 113, 0.15);
+  color: var(--success);
+}
+
+.badge.closed {
+  background: rgba(154, 160, 180, 0.15);
+  color: var(--text-dim);
+}
+
+.badge.expired {
+  background: rgba(243, 156, 18, 0.15);
+  color: #f39c12;
+}
+
+.topic-actions {
+  display: flex;
+  gap: 6px;
+  flex: none;
+  margin-left: auto;
+}
+
+.live-timer {
+  color: var(--accent-light);
+  font-weight: 600;
+}
+
+.live-timer.expired {
+  color: #f39c12;
+}
+
+/* ---------- Таймер на экране голосования ---------- */
+
+.timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent-light);
+  background: rgba(108, 92, 231, 0.12);
+  border: 1px solid rgba(108, 92, 231, 0.3);
+  border-radius: 30px;
+  font-variant-numeric: tabular-nums;
+}
+
+.timer.expired {
+  color: #f39c12;
+  background: rgba(243, 156, 18, 0.12);
+  border-color: rgba(243, 156, 18, 0.3);
+}
+
+/* ---------- Текстовое поле (обоснование) ---------- */
+
+.textarea {
+  resize: vertical;
+  min-height: 70px;
+  line-height: 1.45;
+}
+
+.optional {
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--text-dim);
+  opacity: 0.75;
+}
+
+/* ---------- Сегментированный переключатель и чипы ---------- */
+
+.segmented {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius-sm);
+}
+
+.segmented button {
+  flex: 1;
+  min-height: 42px;
+  padding: 8px 6px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-dim);
+  background: transparent;
+  border: none;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.segmented button.active {
+  color: #fff;
+  background: var(--accent);
+  box-shadow: 0 3px 10px var(--accent-glow);
+}
+
+.quick-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.chip {
+  min-height: 40px;
+  padding: 8px 14px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-dim);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1.5px solid rgba(255, 255, 255, 0.1);
+  border-radius: 30px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.chip.active {
+  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.chip:active {
+  transform: scale(0.95);
+}
+
+/* ---------- Модалка ---------- */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px;
+  padding-bottom: calc(16px + var(--safe-bottom));
+  background: rgba(0, 0, 0, 0.6);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  animation: fade-in 0.2s ease both;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 480px;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 22px 18px;
+  background: var(--bg-card);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+  animation: modal-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes modal-in {
+  from { transform: translateY(40px); opacity: 0; }
+  to   { transform: translateY(0); opacity: 1; }
+}
+
+/* ---------- Ящик с голосами (результаты) ---------- */
+
+.vote-row {
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.vote-row:last-child {
+  border-bottom: none;
+}
+
+.vote-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.vote-nick {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.vote-num {
+  flex: none;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.vote-option {
+  font-size: 14px;
+  color: var(--accent-light);
+}
+
+.vote-option i {
+  font-size: 11px;
+  margin-right: 4px;
+}
+
+.vote-rationale {
+  margin-top: 6px;
+  padding: 8px 12px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.05);
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+  word-break: break-word;
+}
+
+.vote-time {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+/* ---------- Формы админки ---------- */
+
+.option-input-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.option-input-row .text-input {
+  flex: 1;
+}
+
+.icon-btn {
+  flex: none;
+  width: 48px;
+  min-height: 48px;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  color: var(--text-dim);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1.5px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: transform 0.12s ease, color 0.2s ease;
+}
+
+.icon-btn:active {
+  transform: scale(0.92);
+}
+
+.icon-btn:hover {
+  color: var(--danger);
+}
+
+/* ---------- Редактор описания (админка) ---------- */
+
+.editor {
+  border: 1.5px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.05);
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.editor:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.editor-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.editor-btn {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  color: var(--text-dim);
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.editor-btn:hover,
+.editor-btn:active {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.editor-content {
+  min-height: 110px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 14px 16px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text);
+  outline: none;
+  word-break: break-word;
+}
+
+.editor-content:empty::before {
+  content: attr(data-placeholder);
+  color: rgba(154, 160, 180, 0.6);
+  pointer-events: none;
+}
+
+.editor-content ul,
+.editor-content ol {
+  padding-left: 22px;
+  margin: 6px 0;
+}
+
+.editor-content li {
+  margin-bottom: 2px;
+}
+
+.editor-content a {
+  color: var(--accent-light);
+  text-decoration: underline;
+}
+
+/* ---------- Описание голосования (главная и админка) ---------- */
+
+.topic-description {
+  margin: 10px 0 4px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text-dim);
+  word-break: break-word;
+}
+
+.topic-description b,
+.topic-description strong {
+  color: var(--text);
+}
+
+.topic-description ul,
+.topic-description ol {
+  padding-left: 20px;
+  margin: 6px 0;
+}
+
+.topic-description li {
+  margin-bottom: 3px;
+}
+
+.topic-description a {
+  color: var(--accent-light);
+  text-decoration: underline;
+}
+
+.topic-description blockquote {
+  margin: 6px 0;
+  padding-left: 12px;
+  border-left: 3px solid var(--accent);
+}
+
+/* ---------- Переключатель «Анонимно» (админка) ---------- */
+
+.switch-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1.5px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: border-color 0.2s ease;
+}
+
+.switch-row:has(.switch-input:checked) {
+  border-color: var(--accent);
+  background: rgba(108, 92, 231, 0.1);
+}
+
+.switch-input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.switch {
+  flex: none;
+  position: relative;
+  width: 52px;
+  height: 30px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 30px;
+  transition: background 0.25s ease;
+}
+
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  background: #fff;
+  border-radius: 50%;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.switch-input:checked + .switch {
+  background: var(--accent);
+}
+
+.switch-input:checked + .switch::after {
+  transform: translateX(22px);
+}
+
+.switch-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.switch-title {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.switch-hint {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-dim);
+}
+
+/* ---------- Бейдж «Анонимное голосование» ---------- */
+
+.anonymous-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffd166;
+  background: rgba(255, 209, 102, 0.12);
+  border: 1px solid rgba(255, 209, 102, 0.35);
+  border-radius: 30px;
+}
+
+.anon-inline {
+  color: #ffd166;
+  font-weight: 600;
+}
+
+.topic-badges {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex: none;
+}
+
+/* ---------- Подсказка под полем ---------- */
+
+.field-hint {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-dim);
+}
+
+/* ---------- Прошедшие голосования ---------- */
+
+.past-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.past-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 14px;
+  text-align: left;
+  font-family: inherit;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1.5px solid rgba(255, 255, 255, 0.09);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.12s ease;
+}
+
+.past-item:active {
+  transform: scale(0.98);
+}
+
+.past-item:hover {
+  border-color: rgba(108, 92, 231, 0.5);
+  background: rgba(108, 92, 231, 0.08);
+}
+
+.past-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.past-name {
+  font-size: 15px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.past-meta {
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.past-arrow {
+  flex: none;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.back-btn {
+  width: auto;
+  margin-bottom: 16px;
+}
+
+/* ---------- Список ников (анонимные голоса) ---------- */
+
+.nick-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.nick-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 30px;
+}
+
+.nick-chip::before {
+  content: '\f21b'; /* fa-user solid */
+  font-family: 'Font Awesome 6 Free';
+  font-weight: 900;
+  font-size: 11px;
+  color: var(--accent-light);
+}
+
+/* ---------- Тосты ---------- */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(24px + var(--safe-bottom));
+  transform: translateX(-50%) translateY(80px);
+  z-index: 100;
+  max-width: calc(100% - 40px);
+  padding: 13px 22px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  background: #2a2e3d;
+  border-radius: 30px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+  pointer-events: none;
+}
+
+.toast.show {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+
+.toast.error { background: var(--danger); }
+.toast.success { background: var(--success); color: #08240f; }
+
+/* ---------- Утилиты ---------- */
+
+.hidden { display: none !important; }
+
+.mt-16 { margin-top: 16px; }
+.mb-16 { margin-bottom: 16px; }
+
+.footer-link {
+  display: block;
+  text-align: center;
+  margin-top: 28px;
+  font-size: 13px;
+  color: var(--text-dim);
+  text-decoration: none;
+}
+
+/* ---------- Пейзаж и планшеты ---------- */
+
+@media (min-width: 480px) {
+  .container { padding-top: 28px; }
+}
+
+/* ---------- Уважение к prefers-reduced-motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
